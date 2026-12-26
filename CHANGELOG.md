@@ -11,6 +11,15 @@ Tests only. Nothing that ships to the website changed, so there is no new versio
   round-trip, and the middle-click test leaves the portal tab for the context to close. The real
   clipboard is still read by the Copy tests, which open no second tab (DECISIONS D24).
 
+## Share card: a real screenshot and a clip (2026-12-26)
+No new version: only the tags that link previews read and two new files changed, and the page itself
+is always fetched fresh, so the cache name stays.
+- A shared link now shows the app itself with the circle lit (`assets/social/share-preview.png`), and
+  Apple Messages plays a 5 second click-through (`share-preview.mp4`). The drawn card
+  (`og-image.png`) stays for links already shared (DECISIONS D30).
+- **Fixed:** `scripts/check-invisible.js` read the clip as text and failed `npm test` with 24,798 "hidden
+  characters". It now skips `.mp4`, as it already skipped pictures. Found by Claude on the laptop.
+
 ## 1.2.1 (2026-10-23)
 Share card: a shared link now shows a picture instead of a blank preview.
 - **Open Graph and X tags** in `index.html` (`og:type`, `og:site_name`, `og:url`, `og:title`,

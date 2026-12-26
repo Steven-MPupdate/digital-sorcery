@@ -1,7 +1,7 @@
 /**
  * share-card.test.js: Checks the social share card stays correct.
  * Run with: npm run test:unit
- * Depends on: index.html (the Open Graph / Twitter meta tags) and assets/social/og-image.png.
+ * Depends on: index.html (the Open Graph / Twitter meta tags) and the picture and clip in assets/social/.
  *
  * DEV NOTE: social scrapers (iMessage, Discord, LinkedIn, Facebook, Slack, X) do not run
  * JavaScript and do not resolve relative paths, so every URL in those tags must be absolute
@@ -55,7 +55,7 @@ test('the share card names every tag a link preview needs', () => {
 });
 
 test('every share URL is absolute and points at the live site', () => {
-  for (const key of ['og:url', 'og:image']) {
+  for (const key of ['og:url', 'og:image', 'og:video', 'og:video:secure_url']) {
     const value = meta(key) ?? '';
     assert.ok(value.startsWith(SITE), `${key} must start with ${SITE}, got "${value}"`);
   }
@@ -65,13 +65,21 @@ test('every share URL is absolute and points at the live site', () => {
 test('the picture exists and is the size the tags promise', () => {
   const name = (meta('og:image') ?? '').slice(SITE.length);
   const file = fileURLToPath(new URL(name, ROOT));
-  assert.ok(statSync(file).isFile(), `${name} is missing: run "npm run og"`);
+  assert.ok(statSync(file).isFile(), `${name} is missing`);
 
   const { width, height } = pngSize(file);
   assert.equal(String(width), meta('og:image:width'));
   assert.equal(String(height), meta('og:image:height'));
   // 1200x630 is the large-preview size every network accepts.
   assert.deepEqual({ width, height }, { width: 1200, height: 630 });
+});
+
+test('the clip exists, is small, and is the kind Apple Messages can play', () => {
+  const name = (meta('og:video') ?? '').slice(SITE.length);
+  const file = fileURLToPath(new URL(name, ROOT));
+  assert.equal(meta('og:video:type'), 'video/mp4');
+  // Apple allows 10 MB for the picture, icon and clip together. Small also means it shows quickly.
+  assert.ok(statSync(file).size < 2_000_000, `${name} should stay under 2 MB`);
 });
 
 test('the artwork loads nothing from another site', () => {

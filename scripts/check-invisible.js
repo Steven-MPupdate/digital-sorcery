@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 
 const files = execSync('git ls-files', { encoding: 'utf8' })
   .split('\n')
-  .filter((file) => file && !/\.(woff2|png|jpg|ico)$/.test(file));
+  .filter((file) => file && !/\.(woff2|png|jpg|mp4|ico)$/.test(file));
 
 // Unicode categories: Cc (control, except tab/newline/CR), Cf (format, e.g. zero-width,
 // bidi), Co (private use), Cs (lone surrogates).

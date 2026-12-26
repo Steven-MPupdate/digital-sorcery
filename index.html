@@ -29,9 +29,11 @@
   <!-- SHARE CARD (Open Graph + X/Twitter): what a shared link looks like in a text message,
        Discord, LinkedIn, Facebook, WhatsApp or Slack.
        DEV NOTE: these URLs must be absolute (social scrapers do not resolve relative paths),
-       so they name the live address. If the site ever moves, change the three URLs here, the
+       so they name the live address. If the site ever moves, change the five URLs here, the
        address line in scripts/og-card.html and SITE in tests/unit/share-card.test.js.
-       The picture is assets/social/og-image.png, made by `npm run og` from scripts/og-card.html.
+       The picture is assets/social/share-preview.png, a screenshot of this page with the circle lit.
+       The 5 second clip is assets/social/share-preview.mp4: Apple Messages plays it by itself, most
+       other apps show the picture. DECISIONS D30 says how both are made.
        DEV NOTE: adding these tags makes NO new requests from the page itself, so the strict
        Content-Security-Policy above still stands and nothing is loaded from another site. -->
   <link rel="canonical" href="https://digitalsorcery.butlerbuilds.dev/">
@@ -40,10 +42,15 @@
   <meta property="og:url" content="https://digitalsorcery.butlerbuilds.dev/">
   <meta property="og:title" content="Digital Sorcery">
   <meta property="og:description" content="Learn to start an app the right way: gather the ingredients, cast the spell, get a strong starter prompt for your AI builder.">
-  <meta property="og:image" content="https://digitalsorcery.butlerbuilds.dev/assets/social/og-image.png">
+  <meta property="og:image" content="https://digitalsorcery.butlerbuilds.dev/assets/social/share-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Digital Sorcery, by Butler Builds: gather the ingredients, cast one clear prompt, build the app right.">
+  <meta property="og:image:alt" content="Digital Sorcery: the magic circle with all seven runes lit and a spell strength of 90 out of 100.">
+  <meta property="og:video" content="https://digitalsorcery.butlerbuilds.dev/assets/social/share-preview.mp4">
+  <meta property="og:video:secure_url" content="https://digitalsorcery.butlerbuilds.dev/assets/social/share-preview.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1200">
+  <meta property="og:video:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="manifest" href="./manifest.webmanifest">
