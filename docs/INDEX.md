@@ -36,7 +36,7 @@ Start here if you are new. Read in this order: `CLAUDE.md` → `docs/handoff/REA
 | `sw.js` | Service worker (offline). |
 | `manifest.webmanifest` | PWA install info (name, icons, colors). JSON: no comments possible. |
 | `assets/icons/` | App icon (SVG source + PNGs). |
-| `assets/social/` | `og-image.png`: the picture shown when the link is shared (made by `npm run og`). |
+| `assets/social/` | `share-preview.png` and `share-preview.mp4`: the picture and clip shown when the link is shared (DECISIONS D27). `og-image.png`: the older drawn card (made by `npm run og`). |
 | `assets/fonts/` | Self-hosted brand fonts + their licenses. |
 
 ## Tooling (does not ship)

@@ -59,7 +59,7 @@ tests on each push, to flag a broken backup early. It publishes nothing.
   approves them (see STRESS-TESTING.md).
 - After the publish: open both Firebase addresses (`.web.app` and the custom domain), hard-refresh,
   and check the footer version. If they differ, something published from a different commit.
-- If the share card changed (`assets/social/og-image.png` or the `og:` tags in `index.html`), ask
+- If the share card changed (`assets/social/share-preview.*` or the `og:` tags in `index.html`), ask
   the networks to re-read the page, or they keep showing their cached copy for days:
   [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) and the
   [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) both re-scrape on
