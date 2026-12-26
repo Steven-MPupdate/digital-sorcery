@@ -2,6 +2,27 @@
 
 Newest session at the top. Each entry: what was done, the state it was left in, and open questions.
 
+## 2026-12-26, v1.3.0: three spells, Echoes and the shining star
+**Who:** Steven (owner) with Claude Code (cloud session). Branch `claude/three-spells-2026-12-26`.
+
+**Done:** two new spells beside the original: The Focus (one feature, in depth) and The Sanctum (your own
+project or ecosystem). Both ask what the learner wants, follow each answer with an Echo, and cast a master
+prompt that tells the AI to keep interviewing. The star now shines at 75, 85, 95 and 100 once every line
+connects. Decisions D27 to D29.
+
+**State:** merged to `main` on Steven's yes the same day, together with the new share card (D30).
+**Not published**: that waits for his "deploy". `npm run check`, 78 unit tests and 120 browser
+tests (both phone sizes) pass in the cloud session. It used its own Chromium build there, so run `npm test`
+on the laptop before publishing. The Offering's prompt was compared with v1.2.1 and is identical. Not
+tested: a real phone, Safari or Firefox. No Trial by Fire (it runs only on Steven's yes).
+
+**After publishing:** the share picture and clip show the circle from before the star could shine. Retake
+them if Steven wants the new look on shared links (D30).
+
+**Open questions:** the names (The Offering, The Focus, The Sanctum, Echo) are drafts for Steven. The share
+card and the page's description still speak only of apps. On a phone the star is far above the last
+answers, so a small copy beside the Cast button could show it shining.
+
 ## 2026-10-24, the flaky portal test
 **Who:** Steven (owner) with Claude Code (desktop, local checkout). Branch `fix-flaky-portal-test`,
 merged as PR #19.

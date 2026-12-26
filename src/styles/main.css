@@ -1,7 +1,8 @@
 /*
  * main.css: Layout and components. Uses only tokens from brand.css.
  *
- * Sections:  1 Base · 2 Layout · 3 Header/Hero · 4 Magic Circle · 5 Cards & fields
+ * Sections:  1 Base · 2 Layout · 3 Header/Hero · 4 Magic Circle · 4b Choose your spell
+ *            5 Cards & fields · 5b Echoes
  *            6 Buttons & chips · 7 Counsel/Output/Ritual · 8 Footer · 9 Motion & a11y
  * Depends on: brand.css tokens.   Used by: index.html.
  * DEV NOTE: Mobile first. Base styles are for a ~360px phone; the one media query
@@ -147,6 +148,34 @@ main > section { margin-bottom: var(--space-7); }
 .mc-ready .mc-core { stroke: var(--gold); }
 .mc-ready .mc-ring-gold { stroke: var(--gold); }
 
+/* The star shines: app.js sets data-star to 0-4 (renderCircleState) once every line connects.
+   Four levels, at Spell Strength 75, 85, 95 and 100 (STAR_LEVELS in spellbook.js): the first is a
+   soft light, the last is very bright. --shine is the only number that differs per level.
+   DEV NOTE: the brand kit forbids glows on TEXT. The numerals sit on solid runes above the light. */
+.magic-circle { --shine: 0; }
+.magic-circle[data-star='1'] { --shine: 0.25; }
+.magic-circle[data-star='2'] { --shine: 0.45; }
+.magic-circle[data-star='3'] { --shine: 0.7; }
+.magic-circle[data-star='4'] { --shine: 1; }
+
+.star-light-core { stop-color: var(--star-light); stop-opacity: 1; }
+.star-light-middle { stop-color: var(--star-light); stop-opacity: 0.55; }
+.star-light-edge { stop-color: var(--star-light); stop-opacity: 0; }
+.mc-light { opacity: var(--shine); transition: opacity 0.8s; }
+.mc-star-glow {
+  fill: none; stroke: var(--star-light); stroke-linejoin: round;
+  stroke-width: calc(4px + 10px * var(--shine));
+  opacity: calc(0.75 * var(--shine)); transition: opacity 0.8s, stroke-width 0.8s;
+}
+.magic-circle:not([data-star='0']) .mc-chord.on {
+  stroke: color-mix(in srgb, var(--star-line) calc(100% * var(--shine)), var(--gold));
+  stroke-opacity: 1;
+  stroke-width: calc(2.5px + 1.5px * var(--shine));
+}
+.magic-circle:not([data-star='0']) .mc-node {
+  fill: color-mix(in srgb, var(--star-light) calc(100% * var(--shine)), var(--gold));
+}
+
 .strength { width: 100%; max-width: 360px; }
 /* Branded meter: bronze while weak, gold once strong (both browsers' engines). */
 meter {
@@ -160,6 +189,23 @@ meter::-webkit-meter-suboptimum-value,
 meter::-webkit-meter-even-less-good-value { background: var(--bronze); border-radius: var(--radius-full); }
 meter::-moz-meter-bar { background: var(--gold-text); border-radius: var(--radius-full); }
 .strength-text { font-family: var(--font-ui); font-size: 0.8125rem; color: var(--ink-muted); margin-top: var(--space-2); }
+
+/* ---------- 4b. Choose your spell ---------- */
+.spell-picker { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
+.spell-option {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4); cursor: pointer;
+  background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md);
+}
+.spell-option:hover { border-color: var(--bronze); }
+.spell-option:has(input:checked) { border-color: var(--gold); background: var(--gold-soft); }
+.spell-option:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.spell-option input { flex: none; width: 20px; height: 20px; margin: var(--space-1) 0 0; accent-color: var(--gold); }
+.spell-option input:focus-visible { outline: none; } /* the whole card shows the focus ring */
+.spell-option-text { display: grid; min-width: 0; }
+.spell-option-name { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 0.06em; }
+.spell-option-plain { font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; color: var(--gold-text); }
+.spell-option-pitch { font-size: 1rem; color: var(--ink-muted); }
 
 /* ---------- 5. Cards & fields ---------- */
 .card {
@@ -225,6 +271,18 @@ input::placeholder, textarea::placeholder { color: var(--ink-muted); opacity: 0.
 .example-picker-label { margin-bottom: 0; color: var(--ink-muted); font-weight: 500; }
 .example-picker .chips { margin-top: var(--space-2); }
 .char-count { font-family: var(--font-ui); font-size: 0.75rem; text-align: right; margin: var(--space-1) 0 0; }
+
+/* ---------- 5b. Echoes (follow-up questions) ---------- */
+.echo { border-top: 1px solid var(--line); margin-top: var(--space-4); padding-top: var(--space-3); }
+.echo-tag {
+  font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--gold-text); margin: 0 0 var(--space-1);
+}
+.echo-heard:not(:empty)::before { content: '· '; }
+.echo-ask { display: block; font-size: 1.1875rem; line-height: 1.35; margin-bottom: var(--space-2); }
+.echo textarea { min-height: 4.5rem; }
+.echo-skip { margin-top: var(--space-2); }
+.echo-end { margin: var(--space-4) 0 var(--space-2); }
 
 /* ---------- 6. Buttons & chips ---------- */
 .btn {
@@ -350,6 +408,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-muted); opacity: 0.
 
 /* ---------- 9. Wider screens, motion & accessibility ---------- */
 @media (min-width: 720px) {
+  .spell-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   body { font-weight: 400; } /* wide screens: Cormorant's regular weight reads fine */
   .dialog-inner { padding: var(--space-5); }
   .circle-layout { grid-template-columns: 300px 1fr; align-items: center; justify-items: start; }
@@ -365,6 +424,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-muted); opacity: 0.
   /* DEV NOTE: 150px 150px must match CIRCLE_CENTER in app.js. */
   .mc-orbit { transform-origin: 150px 150px; animation: mc-turn 120s linear infinite; }
   @keyframes mc-turn { to { transform: rotate(360deg); } }
+  /* At full brightness the light breathes slowly. */
+  .magic-circle[data-star='4'] .mc-light { animation: mc-breathe 5s ease-in-out 0.8s infinite; }
+  @keyframes mc-breathe { 50% { opacity: 0.7; } }
 }
 
 /* Visually hidden but still read by screen readers. */

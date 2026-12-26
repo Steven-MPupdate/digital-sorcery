@@ -1,7 +1,26 @@
 # Changelog
 
-## Unreleased
-Tests only. Nothing that ships to the website changed, so there is no new version or cache.
+## 1.3.0 (not published yet, 2026-12-26)
+Three spells instead of one, follow-up questions, and a star that shines.
+- **Choose your spell:** The Offering (an app for other people, the original, its prompt unchanged),
+  **The Focus** (one feature, in depth) and **The Sanctum** (your own project or ecosystem). The two
+  new ones ask what *you* want, never what users want, and cast a **master prompt**.
+- **Echoes:** in the two new spells, each answer brings up a follow-up question, one at a time.
+  Some listen for words ("You said "photo""), some are always asked. Any of them can be skipped and
+  brought back. The answers go into the prompt with their question. No AI, no cost, nothing sent
+  (DECISIONS D28).
+- **The master prompt keeps the conversation going:** it tells the learner's own AI to interview
+  them one question at a time before it plans or writes code.
+- **The star shines:** once every line of the Magic Circle connects, the whole star lights up in four
+  levels, at Spell Strength 75, 85, 95 and 100. A weaker answer dims it again (DECISIONS D29).
+- **A draft per spell**, so switching never loses an answer. Drafts saved by older versions still open.
+  "Clear the circle" clears only the spell on screen.
+- Four new examples: Photo Timeline and Quick Undo (The Focus), The Music Room and Home Base (The Sanctum).
+- New files: `src/spells/` (one file per spell), `src/echoes.js`, `src/echo-cards.js`. New tests:
+  `tests/unit/spells.test.js`, `tests/unit/echoes.test.js`, `tests/e2e/v1-3.spec.js`.
+- Version 1.3.0, cache `digital-sorcery-v1.3.0`.
+
+Tests only, since 1.2.1:
 - **The flaky portal test is fixed.** `middle-click on a portal still copies the spell first`
   failed three times on CI (2026-10-22, 2026-10-23, 2026-10-23) with a 30 second hang, first in
   `page.bringToFront()` and then, once that was replaced, in the `page.evaluate()` that took its

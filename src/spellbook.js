@@ -1,15 +1,16 @@
 /**
- * spellbook.js: The ingredient definitions (pure data, no logic).
+ * spellbook.js: The original seven ingredients, and what every spell shares (pure data, no logic).
  *
- * What it does:  Lists every "ingredient" that goes into the Magic Circle, plus the
- *                teaching content for each one (why it matters, guiding questions,
- *                strong vs weak examples, quick-pick chips).
+ * What it does:  Lists the "ingredients" of The Offering (an app for other people) with their
+ *                teaching content (why it matters, guiding questions, strong vs weak examples,
+ *                quick-pick chips). Also holds the length caps, the star's four levels and the
+ *                Iteration Ritual, which are the same for every spell.
  * Depends on:    nothing.
- * Used by:       src/incantation.js (to build and score the prompt)
- *                src/app.js (to render the ingredient cards).
+ * Used by:       src/spells/app-spell.js (INGREDIENTS), src/incantation.js, src/echo-cards.js
+ *                and src/app.js.
  *
- * DEV NOTE: To add a new ingredient, add an object to INGREDIENTS below, then add the
- * term to docs/GLOSSARY.md. The UI and the prompt pick it up automatically.
+ * DEV NOTE: The other two spells keep their ingredients in src/spells/feature-spell.js and
+ * src/spells/personal-spell.js. Every new rune also gets an entry in docs/GLOSSARY.md.
  * Keep `id` values stable: they are the keys used for saved drafts in localStorage.
  */
 
@@ -18,6 +19,16 @@ export const MAX_FIELD_LENGTH = 2000;
 
 /** Shorter cap for the one-line spell name. */
 export const MAX_NAME_LENGTH = 80;
+
+/** Hard cap on characters per Echo (follow-up) answer. */
+export const MAX_ECHO_LENGTH = 1000;
+
+/**
+ * The Spell Strength at which the star reaches each of its four levels of brightness, once every
+ * line of the star connects (Steven, 2026-12-26). 75 is a soft light, 100 is very bright.
+ * The brightness of each level is set in src/styles/main.css ([data-star]).
+ */
+export const STAR_LEVELS = Object.freeze([75, 85, 95, 100]);
 
 /**
  * @typedef {Object} Ingredient

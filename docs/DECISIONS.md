@@ -202,3 +202,29 @@ added) and the old GitHub Pages setup steps were deleted, and merges happen on t
 through pull requests. The test job stays: it publishes nothing and flags a broken backup early.
 **Alternatives:** keep the dormant job "just in case" (one leaked key could republish every site in
 the shared Firebase project) or drop the tests too (a broken backup would go unnoticed).
+
+### D27: Three spells, one file each, seven runes each (2026-12-26)
+**Why:** Steven asked for a spell for a single feature and one for his own projects, asking "what do you
+want for this?" instead of what users want. Each spell is a data file in `src/spells/` with its own runes,
+questions, examples and prompt words, so the page and the logic stay the same for all three. The original
+spell keeps its id (`app`), its storage key and its prompt, word for word. Seven runes each, because the
+Magic Circle is a seven-pointed star.
+**Alternatives:** changing the original questions (it would stop working for apps made for other people);
+one long form with optional parts (nobody would know which questions are theirs); three separate pages
+(three copies of the same code).
+
+### D28: The in-depth conversation is written questions, not AI (2026-12-26)
+**Why:** "an in-depth conversation on that specific feature" could be a live AI chat or follow-up questions
+that depend on the answers. The questions ("Echoes") fit the promise on the page: no accounts, no cost, works
+offline, and no answer leaves the device. The real AI conversation still happens, in the AI the learner
+already uses: the master prompt orders it to interview them one question at a time.
+**Alternatives:** a built-in AI chat (the "Familiar", ROADMAP Phase 5). It would need a paid AI key held on
+a server, sign-in, usage limits, a change to the privacy promise and to the CSP. Nothing here blocks it:
+it could replace `findEcho()` for people who sign in.
+
+### D29: The star shines at 75, 85, 95 and 100, and only when every line connects (2026-12-26)
+**Why:** Steven set the four levels: noticeable but soft at 75, very bright at 100. All seven runes must be
+lit first, so a strong but unfinished spell stays dark. 75 is also where the strength meter turns gold.
+On Ivory the lines deepen instead of getting paler, because a pale line vanishes on a light page.
+**Alternatives:** one level at 75 (nothing left to reach for); brightness that slides with every letter
+(hard to notice).

@@ -8,9 +8,16 @@ Format: **Term**: plain-English meaning. *Where:* file(s) where it lives.
 ## Brand & ritual terms
 
 - **Digital Sorcery**: The app and the method: building apps by asking the right questions and iterating with an AI. *Where:* `index.html` hero, `manifest.webmanifest`.
-- **Spell**: The starter prompt the learner builds. It is plain Markdown. *Where:* `castSpell()` in `src/incantation.js`.
+- **Spell**: The prompt the learner builds. It is plain Markdown. *Where:* `castSpell()` in `src/incantation.js`. Also the kind of prompt they choose at the top of the page; there are three. *Where:* `SPELLS` in `src/spells/index.js`.
+- **The Offering**: The spell for an app other people will use. The original Digital Sorcery spell; its id is `app`. *Where:* `src/spells/app-spell.js`.
+- **The Focus**: The spell for one feature, talked through in depth. Its id is `feature`. *Where:* `src/spells/feature-spell.js`.
+- **The Sanctum**: The spell for your own project or ecosystem. It asks what you want, never what users want. Its id is `personal`. *Where:* `src/spells/personal-spell.js`.
+- **Choose your Spell**: The three cards at the top of the page. Each spell keeps its own draft. *Where:* `renderSpellPicker()` and `chooseSpell()` in `src/app.js`.
+- **Master prompt**: What The Focus and The Sanctum cast: the answers, the follow-ups, and an order to the AI to keep asking one question at a time. *Where:* `promptTitle`, `intro` and `agreement` in `src/spells/`.
+- **Echo**: A follow-up question that comes back from what the learner just said. One shows at a time; it can be skipped and brought back. *Where:* `echoes` in `src/spells/`, `findEcho()` in `src/echoes.js`, `src/echo-cards.js`.
+- **Heard word**: The word in an answer that called an Echo up, shown as: You said "photo". *Where:* `hears` in `src/spells/`, `findHeardWord()` in `src/echoes.js`.
 - **Casting / Cast the spell**: Turning the ingredients into the spell. Only allowed when the required ingredients are present. *Where:* `cast()` in `src/app.js`.
-- **Ingredient**: One decision the app needs before building starts. There are seven. *Where:* `INGREDIENTS` in `src/spellbook.js`.
+- **Ingredient**: One decision the AI needs before building starts. Every spell has seven. *Where:* `INGREDIENTS` in `src/spellbook.js` (The Offering), `src/spells/` (the other two).
 - **Rune**: The mystical name of an ingredient (e.g. "The Intent"). Always shown next to its plain name. *Where:* `rune` field in `src/spellbook.js`.
 - **The Intent (I)**: What the app does and why it should exist. Required. *Where:* `INGREDIENTS` id `intent`, `src/spellbook.js`.
 - **The Summoned (II)**: Who the app is for. Required. *Where:* id `summoned`.
@@ -19,13 +26,22 @@ Format: **Term**: plain-English meaning. *Where:* file(s) where it lives.
 - **The Tools (V)**: Platform, stack and hosting. *Where:* id `tools`.
 - **The Laws (VI)**: Rules the AI builder must follow (code style, security, testing). *Where:* id `laws`.
 - **The Proof (VII)**: Definition of done: how we know v1 works. *Where:* id `proof`.
+- **The runes of The Focus**: *Where:* `src/spells/feature-spell.js`.
+  - **The Spark (I)**: what you want the feature to be. **The Home (II)**: the app and screen it lives in.
+  - **The Flow (III)**: what happens, step by step. **The Face (IV)**: look and feel.
+  - **The Memory (V)**: what it saves. **The Wards (VI)**: what it must not break. **The Proof (VII)**: how you know it's right.
+- **The runes of The Sanctum**: *Where:* `src/spells/personal-spell.js`.
+  - **The Desire (I)**: what you want. **The Realm (II)**: what you already have.
+  - **The Powers (III)**: what it does for you. **The Rhythm (IV)**: how it fits your day.
+  - **The Bonds (V)**: how the pieces connect. **The Laws (VI)**: your rules. **The Proof (VII)**: how you know it works for you.
 - **Magic Circle**: The SVG diagram of seven runes joined in a seven-point star. A rune lights up when its ingredient has content; the rings turn gold when the spell can be cast. *Where:* `renderCircle()` in `src/app.js`, `.mc-*` classes in `src/styles/main.css`.
 - **Heptagram**: The seven-pointed star (pattern {7/3}) drawn inside the Magic Circle and the app icon. The numerals are placed so the line runs I, II, III ... VII in order (DECISIONS D21). *Where:* `circlePlace()` and `drawChords()` in `src/app.js`, `assets/icons/icon.svg`.
 - **Line strength**: How bright and thick a lit star line is: the weaker of the two answers it joins (0 to 1). *Where:* `credits` from `scoreSpell()` in `src/incantation.js`, `--strength` on `.mc-chord` in `src/styles/main.css`.
+- **The star shines / star level**: Once every line connects, the whole star lights up in four levels, at Spell Strength 75, 85, 95 and 100 (DECISIONS D29). *Where:* `STAR_LEVELS` in `src/spellbook.js`, `starLevel()` in `src/incantation.js`, `[data-star]` in `src/styles/main.css`.
 - **Spell Strength**: A 0–100 score: each ingredient's weight × how complete its answer is. A nudge, not a grade. *Where:* `scoreSpell()` in `src/incantation.js`.
 - **Counsel**: Teaching hints about vague words, too many features, or missing Wards. Each hint is a button that jumps to the ingredient it is about. *Where:* `getCounsel()` in `src/incantation.js`, `buildCounselItem()` and `goToIngredient()` in `src/app.js`.
-- **Example spells**: Three finished spells (Local Bites, Night Shift Sleep, Plant Pal). The picker under "Name your spell" fills in an example's name and I to III. *Where:* `src/examples.js`, `renderExamplePicker()` and `useExample()` in `src/app.js`.
-- **See Examples**: The button beside "The Ingredients" that opens a pop-up with all seven answers of each example spell. *Where:* `#examples-dialog` in `index.html`, `renderExamplesDialog()` in `src/app.js`.
+- **Example spells**: Finished spells, a few for each kind: Local Bites, Night Shift Sleep, Plant Pal (The Offering); Photo Timeline, Quick Undo (The Focus); The Music Room, Home Base (The Sanctum). The picker under "Name your spell" fills in an example's name and I to III. *Where:* `src/examples.js`, `renderExamplePicker()` and `useExample()` in `src/app.js`.
+- **See Examples**: The button beside "The Ingredients" that opens a pop-up with all seven answers of each example spell. *Where:* `#examples-dialog` in `index.html`, `renderExamples()` in `src/app.js`.
 - **Spell Forge (DSSF)**: "Digital Sorcery Spell Forge", our own planned app builder; shown as "coming soon" under Build it for me. *Where:* `COMING_SOON` in `src/portals.js`, `docs/ROADMAP.md` Phase 6.
 - **Portals**: The buttons shown after casting that copy the spell and open an AI app. *Where:* `src/portals.js`, `renderPortals()` in `src/app.js`.
 - **Talk it through / Build it for me**: The two kinds of portal: chat AIs (Claude, ChatGPT, Gemini) that plan and code with you, and app builders (Bolt, Lovable) that build and host the app. *Where:* `PORTAL_GROUPS` in `src/portals.js`.
@@ -36,15 +52,15 @@ Format: **Term**: plain-English meaning. *Where:* file(s) where it lives.
 - **"Open it in your AI"**: The heading of the Portals section shown after casting. *Where:* `index.html`.
 - **Fresh cast**: Copy, Download and the portals always re-cast from your latest answers first, so they never send an old spell. *Where:* `ensureFreshCast()` in `src/app.js`.
 - **Iteration Ritual**: The five follow-up prompts to use after the first AI answer: Observe, Question, Refine, Test, Record. *Where:* `ITERATION_RITUAL` in `src/spellbook.js`.
-- **Working Agreement**: The "How we will work together" rules added to the end of every spell (ask questions first, small steps, no secrets…). *Where:* `WORKING_AGREEMENT` in `src/incantation.js`.
+- **Working Agreement**: The "How we will work together" rules added to the end of every spell (ask questions first, small steps, no secrets…). *Where:* `agreement` in each file of `src/spells/`.
 - **Quick-pick chips**: Buttons that add a common phrase to an ingredient. *Where:* `chips` in `src/spellbook.js`, `addChip()` in `src/app.js`.
-- **Clear the circle**: Erase every ingredient from the device. *Where:* `reset()` in `src/app.js`.
+- **Clear the circle**: Erase every answer of the spell on screen from the device. The other spells keep theirs. *Where:* `reset()` in `src/app.js`.
 - **Grimoire**: (1) The short glossary section inside the app (*Where:* `#grimoire-title` section of `index.html`). (2) The project's documentation set as a whole (this folder).
 - **Ink / Ivory**: The dark and light themes from the brand kit. *Where:* `src/styles/brand.css`.
-- **Draft**: The learner's saved answers: `{ name, fields }`. *Where:* `normalizeDraft()` in `src/incantation.js`, `DRAFT_KEY` in `src/storage.js`.
-- **Spellbook**: The content module listing the ingredients and ritual. *Where:* `src/spellbook.js`.
+- **Draft**: The learner's saved answers: `{ spell, name, fields, echoes, skipped }`, one per spell. *Where:* `normalizeDraft()` in `src/incantation.js`, `draftKey()` in `src/storage.js`.
+- **Spellbook**: The content module with the original ingredients and what every spell shares (caps, star levels, ritual). *Where:* `src/spellbook.js`.
 - **Incantation**: The pure logic module (clean, score, counsel, cast). *Where:* `src/incantation.js`.
-- **"Not decided yet"**: What a spell says for an empty optional ingredient: it asks the AI to suggest options. *Where:* `NOT_DECIDED` in `src/incantation.js`.
+- **"Not decided yet"**: What a spell says for an empty optional ingredient: it asks the AI to suggest options. *Where:* `notDecided` in each file of `src/spells/`.
 - **Answer fence**: Each learner answer is wrapped in a ```` ```text ```` block in the spell, so it can't change the prompt's structure. *Where:* `fenceAnswer()` in `src/incantation.js`.
 - **Taglines**: "Every app starts as a spell." and "The formula to a solid start." *Where:* `index.html` hero, `README.md`.
 - **Butler Builds**: The brand and business behind the app (Steven Cruz). *Where:* `.brand-mark` and footer in `index.html`, `README.md`.

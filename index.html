@@ -83,6 +83,13 @@
       </p>
     </section>
 
+    <!-- CHOOSE A SPELL: one radio button per spell, filled by app.js (renderSpellPicker) from src/spells/. -->
+    <section class="wrap" aria-labelledby="spell-picker-title">
+      <h2 id="spell-picker-title" class="section-label">Choose your Spell</h2>
+      <div id="spell-picker" class="spell-picker" role="radiogroup" aria-labelledby="spell-picker-title"></div>
+      <p class="hint">Each spell asks its own questions and casts its own prompt. Your answers are kept when you switch.</p>
+    </section>
+
     <!-- MAGIC CIRCLE -->
     <section class="circle-section wrap" aria-labelledby="circle-title">
       <h2 id="circle-title" class="section-label">The Magic Circle</h2>
@@ -91,6 +98,14 @@
         <svg id="magic-circle" class="magic-circle" viewBox="0 0 300 300" role="img"
              aria-labelledby="circle-desc">
           <title id="circle-desc">Magic circle: no runes lit yet. Each rune lights up when you add its ingredient.</title>
+          <!-- The star's light: strong in the middle, gone at the edge. Colors and brightness: main.css. -->
+          <defs id="star-light-defs">
+            <radialGradient id="star-light">
+              <stop class="star-light-core" offset="0"/>
+              <stop class="star-light-middle" offset="0.45"/>
+              <stop class="star-light-edge" offset="1"/>
+            </radialGradient>
+          </defs>
         </svg>
         <div class="strength">
           <label for="strength-meter" class="ui-label">Spell strength</label>
@@ -110,9 +125,9 @@
       <p id="save-status" class="save-status" role="status"></p>
 
       <div class="field field-name">
-        <label for="spell-name" class="ui-label">Name your spell <span class="muted">(your app's working name)</span></label>
-        <!-- DEV NOTE: maxlength 80 / 2000 mirror MAX_NAME_LENGTH / MAX_FIELD_LENGTH in spellbook.js;
-             app.js re-applies both from there, and incantation.js enforces them again. -->
+        <label for="spell-name" class="ui-label">Name your spell <span id="spell-name-hint" class="muted">(your app's working name)</span></label>
+        <!-- DEV NOTE: maxlength 80 / 2000 / 1000 mirror MAX_NAME_LENGTH / MAX_FIELD_LENGTH / MAX_ECHO_LENGTH
+             in spellbook.js; app.js and echo-cards.js re-apply them from there, and incantation.js enforces them again. -->
         <input id="spell-name" type="text" maxlength="80" autocomplete="off" spellcheck="true"
                placeholder="e.g. Night Shift Sleep">
         <!-- Example picker: buttons filled by app.js (renderExamplePicker) from src/examples.js. -->
@@ -151,8 +166,24 @@
           <textarea rows="4" maxlength="2000" spellcheck="true"></textarea>
           <div class="chips" hidden></div>
           <p class="char-count muted" aria-live="off"></p>
+          <!-- Echoes: follow-up questions, shown one at a time by src/echo-cards.js. -->
+          <div class="echoes" hidden>
+            <div class="echo-list"></div>
+            <p class="echo-end hint" tabindex="-1" hidden>No more questions here. Move on to the next rune.</p>
+            <button type="button" class="echo-again btn btn-quiet" hidden>Ask the skipped ones again</button>
+          </div>
         </article>
       </template>
+
+      <template id="echo-template">
+        <div class="echo" hidden>
+          <p class="echo-tag">Echo <span class="echo-heard"></span></p>
+          <label class="echo-ask"></label>
+          <textarea rows="2" maxlength="1000" spellcheck="true"></textarea>
+          <button type="button" class="echo-skip btn btn-quiet">Skip</button>
+        </div>
+      </template>
+      <p id="echo-status" class="sr-only" role="status"></p>
     </section>
 
     <!-- COUNSEL -->
@@ -199,9 +230,14 @@
     <section class="wrap" aria-labelledby="grimoire-title">
       <h2 id="grimoire-title" class="section-label">Grimoire</h2>
       <dl class="grimoire">
-        <dt>Spell</dt><dd>The starter prompt you build from your ingredients.</dd>
-        <dt>Ingredient</dt><dd>One decision your app needs before building starts.</dd>
-        <dt>Magic Circle</dt><dd>The picture of your spell. Each lit rune is an ingredient you have added.</dd>
+        <dt>Spell</dt><dd>The prompt you build from your ingredients. There are three kinds.</dd>
+        <dt>The Offering</dt><dd>The spell for an app other people will use.</dd>
+        <dt>The Focus</dt><dd>The spell for one feature, talked through in depth.</dd>
+        <dt>The Sanctum</dt><dd>The spell for your own project or ecosystem. It only asks what you want.</dd>
+        <dt>Master prompt</dt><dd>What The Focus and The Sanctum cast: your answers, plus an order to your AI to keep asking.</dd>
+        <dt>Ingredient</dt><dd>One decision your AI needs before building starts.</dd>
+        <dt>Echo</dt><dd>A follow-up question that comes back from what you just said.</dd>
+        <dt>Magic Circle</dt><dd>The picture of your spell. Each lit rune is an ingredient you have added. When every line connects, the star shines at 75, 85, 95 and 100.</dd>
         <dt>Spell Strength</dt><dd>A 0–100 nudge showing how complete and specific your answers are.</dd>
         <dt>Counsel</dt><dd>Hints that point out vague or risky answers.</dd>
         <dt>Iteration Ritual</dt><dd>The loop after casting: observe, question, refine, test, record.</dd>
@@ -210,16 +246,16 @@
     </section>
   </main>
 
-  <!-- EXAMPLES POP-UP: content filled by app.js (renderExamplesDialog) from src/examples.js.
+  <!-- EXAMPLES POP-UP: content filled by app.js (renderExamples) with the examples of the spell on screen.
        DEV NOTE: a native <dialog> opened with showModal() keeps keyboard focus inside it and
        closes on Escape, with no extra code. -->
   <dialog id="examples-dialog" class="examples-dialog" aria-labelledby="examples-title">
     <div class="dialog-inner">
     <div class="dialog-head">
-      <h2 id="examples-title" class="section-label">Example Spells</h2>
+      <h2 id="examples-title" class="section-label">Examples</h2>
       <button type="button" id="examples-close" class="btn btn-quiet">Close</button>
     </div>
-    <p class="hint">Three finished spells, all seven ingredients each. Use one to fill in I to III, then make it your own.</p>
+    <p class="hint">Finished spells, all seven ingredients each. Use one to fill in I to III, then make it your own.</p>
     <div id="examples-body"></div>
     </div>
   </dialog>
@@ -235,7 +271,7 @@
       <button type="button" id="hard-refresh-btn" class="btn btn-quiet">Hard refresh</button>
     </div>
     <p id="app-tools-status" class="wrap action-status" role="status"></p>
-    <p class="wrap muted small">A Butler Builds creation · v1.2.1</p>
+    <p class="wrap muted small">A Butler Builds creation · v1.3.0</p>
   </footer>
 </body>
 </html>
