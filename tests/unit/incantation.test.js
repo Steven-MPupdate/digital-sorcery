@@ -1,7 +1,8 @@
 /**
  * incantation.test.js: Unit tests for the pure logic (runs in Node, no browser).
  * Run with: npm run test:unit
- * Depends on: src/incantation.js, src/spellbook.js.
+ * Covers the original spell (The Offering); the other two are in spells.test.js.
+ * Depends on: src/incantation.js, src/spellbook.js, src/spells/index.js.
  * DEV NOTE: Every bug a stress-test agent finds gets a test here or in tests/e2e.
  * DEV NOTE: Invisible characters are built with String.fromCodePoint, never typed
  * into this file, so the source stays readable (and passes scripts/check-invisible.js).
@@ -11,8 +12,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   cleanText, hasContent, normalizeDraft, emptyDraft, ingredientCredit,
-  scoreSpell, getCounsel, castSpell, fenceAnswer, spellFileName, WORKING_AGREEMENT,
+  scoreSpell, getCounsel, castSpell, fenceAnswer, spellFileName,
 } from '../../src/incantation.js';
+import { getSpell } from '../../src/spells/index.js';
 import { INGREDIENTS, MAX_FIELD_LENGTH, MAX_NAME_LENGTH, ITERATION_RITUAL } from '../../src/spellbook.js';
 
 const ch = (...codes) => String.fromCodePoint(...codes);
@@ -161,7 +163,7 @@ test('castSpell: includes every heading, the answers and the working agreement',
   assert.match(spell, /^# Spell: Night Shift Sleep/);
   for (const i of INGREDIENTS) assert.ok(spell.includes(`## ${i.heading}`), i.id);
   assert.ok(spell.includes(REQUIRED.intent));
-  for (const rule of WORKING_AGREEMENT) assert.ok(spell.includes(rule));
+  for (const rule of getSpell('app').agreement) assert.ok(spell.includes(rule));
   assert.match(spell, /_Not decided yet\._/); // optional ingredients left blank
   assert.equal(headingsOutsideFences(spell).length, INGREDIENTS.length + 2);
 });

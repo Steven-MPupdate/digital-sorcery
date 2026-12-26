@@ -70,6 +70,9 @@
   --gold-text: #C9A45C;
   /* DEV NOTE: not in the kit: the dimmed page behind a pop-up (the Examples dialog). */
   --backdrop: rgba(14, 13, 11, 0.78);
+  /* DEV NOTE: not in the kit: the star of the Magic Circle when it shines. Same gold family. */
+  --star-line: #FFF1C9;      /* The star's lines at full brightness */
+  --star-light: #F2C969;     /* The light behind the star */
   color-scheme: dark;
 }
 
@@ -90,6 +93,8 @@
      text. Small gold text uses this darker shade of the same hue instead (AA ≥ 4.5:1). */
   --gold-text: #7D5E1F;
   --backdrop: rgba(14, 13, 11, 0.55);
+  --star-line: #8A5F0A;      /* On ivory a paler line would vanish, so it deepens instead */
+  --star-light: #F0B429;
   color-scheme: light;
 }
 

@@ -20,6 +20,14 @@ Status: `done`, `in progress`, `next`, `to discuss`.
 | 1.9 | Install: iPhone gets "Share, then Add to Home Screen" instructions; studio footer controls (Download app, Hard refresh) | done |
 | 1.10 | Build it for me: "Digital Sorcery Spell Forge (DSSF), coming soon" card next to Bolt and Lovable | done |
 
+## Phase 1b: three spells (v1.3.0, built 2026-12-26, not published)
+| # | Item | Status |
+|---|---|---|
+| 1b.1 | The Focus: a spell for one feature, with an in-depth conversation | built, waits for Steven's yes |
+| 1b.2 | The Sanctum: a spell for your own project or ecosystem ("what do you want?") | built, waits for Steven's yes |
+| 1b.3 | Both cast a master prompt | built, waits for Steven's yes |
+| 1b.4 | The star shines at 75, 85, 95 and 100 once every line connects | built, waits for Steven's yes |
+
 ## Phase 2: the Spellbook on this device (next, no accounts)
 Save many spells instead of one draft: list, open, rename, delete, export and import. Still
 device-only, so the "your words never leave this device" promise stays true.

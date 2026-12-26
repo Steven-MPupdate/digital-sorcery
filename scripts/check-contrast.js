@@ -38,6 +38,7 @@ const PAIRS = [
   ['ink', 'gold-soft', 4.5],                                        // portal button hover
   ['gold-text', 'surface', 4.5], ['gold-text', 'surface-raised', 4.5], ['gold-text', 'gold-soft', 4.5],
   ['on-gold', 'gold', 4.5],                                         // primary button, skip link
+  ['on-gold', 'star-light', 4.5],                                   // numerals on a shining star
   ['on-gold', 'gold-bright', 4.5],                                  // primary button hover
   ['warn', 'gold-soft', 4.5], ['warn', 'surface', 4.5],             // counsel, save warning
   ['bronze', 'surface', 3], ['bronze', 'surface-raised', 3],        // input borders (non-text)

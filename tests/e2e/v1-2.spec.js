@@ -9,10 +9,11 @@
 
 import { test, expect } from '@playwright/test';
 import { INGREDIENTS } from '../../src/spellbook.js';
-import { EXAMPLE_SPELLS, EXAMPLE_FILL_IDS } from '../../src/examples.js';
+import { EXAMPLE_SPELLS } from '../../src/examples.js';
 import { COMING_SOON } from '../../src/portals.js';
 
 const EXAMPLE = Object.fromEntries(EXAMPLE_SPELLS.map((example) => [example.id, example]));
+const EXAMPLE_FILL_IDS = INGREDIENTS.filter((ingredient) => ingredient.required).map((ingredient) => ingredient.id);
 const EM_DASH = String.fromCodePoint(0x2014); // written as a code point: no em dashes in source
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 '
   + '(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';

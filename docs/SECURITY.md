@@ -15,7 +15,8 @@ stale or poisoned offline caches, leaked secrets in the public repo, and supply-
 | Prototype pollution | `Object.hasOwn` checks; unknown keys (incl. `__proto__`) dropped. | `src/incantation.js` |
 | Hidden-text tricks | Control, bidi-override and zero-width characters stripped from input; invisible-only answers don't count as content; CI fails if hidden characters appear in source code. | `cleanText()`, `hasContent()`, `scripts/check-invisible.js` |
 | Prompt structure injection | Each answer is wrapped in a code fence longer than any backticks inside it, so no answer can fake headings, open code blocks or hide text. Unit-tested with 11 attack payloads. | `fenceAnswer()`, `castSpell()` |
-| Huge input (memory abuse) | 2000-char cap per ingredient, 80 for the name, enforced in HTML **and** in logic. | `spellbook.js`, `index.html` |
+| Follow-up questions (Echoes) | No AI and no request: the questions are fixed text in `src/spells/`. Answers get the same cleaning, cap and code fence as the others. The "You said" word shown on screen comes from our own list, not from the answer. | `src/echoes.js`, `src/echo-cards.js`, `ingredientSection()` |
+| Huge input (memory abuse) | 2000-char cap per ingredient, 1000 per Echo, 80 for the name, enforced in HTML **and** in logic. | `spellbook.js`, `index.html` |
 | Unsafe download names | File name reduced to `a–z 0–9 -`, max 40 chars. | `spellFileName()` |
 | Cache poisoning / stale code | Service worker only handles same-origin GETs; network-first so online visitors always get matching fresh files; caches only good `basic` responses for known shell files; unknown pages are never answered with the app; old cache versions deleted. | `sw.js` |
 | Lost or overwritten drafts | Saves flush when the page hides; save failures are shown on screen; open tabs sync via the `storage` event. | `src/app.js` |

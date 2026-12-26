@@ -19,7 +19,7 @@
  * when online (usually a cheap "not modified" reply).
  */
 
-const CACHE_VERSION = 'digital-sorcery-v1.2.1';
+const CACHE_VERSION = 'digital-sorcery-v1.3.0';
 
 // DEV NOTE: Paths are relative to this file, so they work under /digital-sorcery/ on GitHub Pages
 // and at the root of a custom domain.
@@ -29,6 +29,12 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './src/app.js',
   './src/spellbook.js',
+  './src/spells/index.js',
+  './src/spells/app-spell.js',
+  './src/spells/feature-spell.js',
+  './src/spells/personal-spell.js',
+  './src/echoes.js',
+  './src/echo-cards.js',
   './src/incantation.js',
   './src/storage.js',
   './src/portals.js',

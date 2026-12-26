@@ -1,23 +1,26 @@
 /**
  * app.js: Connects the page (index.html) to the logic (incantation.js).
  *
- * What it does:  Renders ingredient cards and the Magic Circle, reacts to typing,
- *                saves drafts, casts the spell, copies/downloads it, toggles the theme,
- *                keeps several open tabs in sync, shows the example spells, and starts the
- *                footer tools (src/app-tools.js: Download app, Hard refresh, offline mode).
- * Depends on:    spellbook.js, portals.js, examples.js (data), incantation.js (logic),
- *                storage.js (device storage), app-tools.js (footer buttons, service worker).
+ * What it does:  Lets the learner choose a spell, renders its ingredient cards and the Magic
+ *                Circle, reacts to typing, saves drafts, casts the spell, copies/downloads it,
+ *                toggles the theme, keeps several open tabs in sync, shows the example spells,
+ *                and starts the footer tools (src/app-tools.js: Download app, Hard refresh,
+ *                offline mode).
+ * Depends on:    spells/index.js, spellbook.js, portals.js (data), incantation.js (logic),
+ *                echo-cards.js (follow-up questions), storage.js (device storage),
+ *                app-tools.js (footer buttons, service worker).
  * Used by:       index.html (<script type="module" src="./src/app.js">).
  *
  * SECURITY: All learner text is written with textContent or .value, never innerHTML,
  * so typed HTML/script is shown as plain text and never runs.
  */
 
-import { INGREDIENTS, ITERATION_RITUAL, MAX_FIELD_LENGTH, MAX_NAME_LENGTH } from './spellbook.js';
-import { normalizeDraft, hasContent, scoreSpell, getCounsel, castSpell, spellFileName } from './incantation.js';
-import { DRAFT_KEY, loadDraft, saveDraft, clearDraft, loadTheme, saveTheme } from './storage.js';
+import { SPELLS, getSpell } from './spells/index.js';
+import { ITERATION_RITUAL, MAX_FIELD_LENGTH, MAX_NAME_LENGTH, STAR_LEVELS } from './spellbook.js';
+import { normalizeDraft, emptyDraft, hasContent, scoreSpell, getCounsel, castSpell, spellFileName } from './incantation.js';
+import { buildEchoes, clearEchoes, readEchoes, writeEchoes, refreshEchoes } from './echo-cards.js';
+import { draftKey, loadDraft, saveDraft, clearDraft, loadSpellId, saveSpellId, loadTheme, saveTheme } from './storage.js';
 import { PORTALS, PORTAL_GROUPS, COMING_SOON } from './portals.js';
-import { EXAMPLE_SPELLS, EXAMPLE_FILL_IDS } from './examples.js';
 import { initAppTools } from './app-tools.js';
 
 /* ------------------------------------------------------------------ */
@@ -83,6 +86,7 @@ function setText(el, text) {
 
 // DEV NOTE: The form fields ARE the state. readDraft() collects them whenever needed,
 // so there is no second copy of the data that could fall out of sync.
+let spell = getSpell();      // the spell on screen (one of SPELLS)
 const fieldEls = new Map();  // ingredient id → <textarea>
 let lastCast = null;         // { text, fileName } of the most recent spell
 let lastCounselKey = '';     // to avoid re-rendering identical counsel
@@ -90,13 +94,66 @@ let lastCounselKey = '';     // to avoid re-rendering identical counsel
 function readDraft() {
   const fields = {};
   for (const [id, el] of fieldEls) fields[id] = el.value;
-  return normalizeDraft({ name: $('#spell-name').value, fields });
+  return normalizeDraft({ spell: spell.id, name: $('#spell-name').value, fields, ...readEchoes() });
 }
 
 /** Put a draft into the form fields. */
 function writeDraft(draft) {
   $('#spell-name').value = draft.name;
   for (const [id, el] of fieldEls) el.value = draft.fields[id];
+  writeEchoes(draft);
+  refreshEchoes(draft);
+}
+
+/** The ingredients that must be answered before casting (I to III in every spell). */
+function requiredIds() {
+  return spell.ingredients.filter((ingredient) => ingredient.required).map((ingredient) => ingredient.id);
+}
+
+/* ------------------------------------------------------------------ */
+/* Choosing a spell                                                    */
+/* ------------------------------------------------------------------ */
+
+/** One radio button per spell. DEV NOTE: real radios, so arrow keys and screen readers just work. */
+function renderSpellPicker() {
+  const picker = $('#spell-picker');
+  for (const { id, name, plain, pitch } of SPELLS) {
+    const option = htmlEl('label', 'spell-option');
+    const radio = htmlEl('input');
+    radio.type = 'radio';
+    radio.name = 'spell';
+    radio.id = `spell-${id}`;
+    radio.value = id;
+    radio.checked = id === spell.id;
+    radio.addEventListener('change', () => chooseSpell(id));
+
+    const text = htmlEl('span', 'spell-option-text');
+    text.append(htmlEl('span', 'spell-option-name', name), htmlEl('span', 'spell-option-plain', plain), htmlEl('span', 'spell-option-pitch', pitch));
+    option.append(radio, text);
+    picker.append(option);
+  }
+}
+
+/** Switch to another spell. Each spell keeps its own draft, so nothing typed is lost. */
+function chooseSpell(id) {
+  persist.flush(); // save what was just typed, under the spell it belongs to
+  hideSpell();
+  $('#cast-status').textContent = '';
+  spell = getSpell(id);
+  saveSpellId(spell.id);
+  renderSpell();
+  update({ save: false });
+}
+
+/** Draw everything that differs per spell, and fill in its saved draft. */
+function renderSpell() {
+  $('#spell-name-hint').textContent = spell.nameHint;
+  $('#spell-name').placeholder = spell.namePlaceholder;
+  renderIngredients();
+  renderCircle();
+  renderExamplePicker();
+  renderExamples();
+  writeDraft(loadDraft(spell.id));
 }
 
 /* ------------------------------------------------------------------ */
@@ -105,8 +162,9 @@ function writeDraft(draft) {
 
 /** Build one card per ingredient from the <template> in index.html. */
 function renderIngredients() {
-  const list = $('#ingredient-list');
-  for (const ingredient of INGREDIENTS) list.append(buildCard(ingredient));
+  fieldEls.clear();
+  clearEchoes();
+  $('#ingredient-list').replaceChildren(...spell.ingredients.map(buildCard));
 }
 
 function buildCard(ingredient) {
@@ -137,6 +195,7 @@ function buildCard(ingredient) {
   fieldEls.set(ingredient.id, textarea);
 
   if (ingredient.chips?.length) buildChips($('.chips', card), ingredient, textarea);
+  buildEchoes($('.echoes', card), ingredient, () => { updateEchoes(); update(); });
   return card;
 }
 
@@ -176,22 +235,28 @@ const NODE_RADIUS = 104;
  * follow the line (Steven, 2026-10-22).
  */
 function circlePlace(index) {
-  return (index * 3) % INGREDIENTS.length;
+  return (index * 3) % spell.ingredients.length;
 }
 
-/** Draw the Magic Circle: turning outer ring, the star line, and one node per ingredient. */
+/**
+ * Draw the Magic Circle: the star's light, the turning outer ring, the star line, and one node
+ * per ingredient. The light stays invisible until the star shines (see renderCircleState).
+ */
 function renderCircle() {
   const svg = $('#magic-circle');
+  svg.replaceChildren($('#circle-desc'), $('#star-light-defs')); // drop the previous spell's drawing
   const c = CIRCLE_CENTER;
-  const points = INGREDIENTS.map((_, i) => {
+  const points = spell.ingredients.map((_, i) => {
     // start at the top, go clockwise
-    const angle = -Math.PI / 2 + (circlePlace(i) / INGREDIENTS.length) * Math.PI * 2;
+    const angle = -Math.PI / 2 + (circlePlace(i) / spell.ingredients.length) * Math.PI * 2;
     return { x: c + Math.cos(angle) * NODE_RADIUS, y: c + Math.sin(angle) * NODE_RADIUS };
   });
 
+  svg.append(svgEl('circle', { class: 'mc-light', cx: c, cy: c, r: 150, fill: 'url(#star-light)' }));
   svg.append(drawOrbit(c));
   svg.append(svgEl('circle', { class: 'mc-ring-gold', cx: c, cy: c, r: 126 }));
   svg.append(svgEl('circle', { class: 'mc-core', cx: c, cy: c, r: 36 }));
+  svg.append(drawStarGlow(points));
   svg.append(drawChords(points));
   drawNodes(points).forEach((node) => svg.append(node));
 }
@@ -212,14 +277,20 @@ function drawOrbit(c) {
   return orbit;
 }
 
+/** A wide, soft copy of the whole star under the thin lines; it lights up with the star. */
+function drawStarGlow(points) {
+  const outline = points.map(({ x, y }) => `${x},${y}`).join(' ');
+  return svgEl('polygon', { class: 'mc-star-glow', points: outline });
+}
+
 /** The star line: connect each ingredient to the next one (VII back to I), see circlePlace. */
 function drawChords(points) {
   const chords = svgEl('g', { class: 'mc-chords' });
-  INGREDIENTS.forEach((ingredient, i) => {
-    const j = (i + 1) % INGREDIENTS.length;
+  spell.ingredients.forEach((ingredient, i) => {
+    const j = (i + 1) % spell.ingredients.length;
     chords.append(svgEl('line', {
       class: 'mc-chord',
-      'data-a': ingredient.id, 'data-b': INGREDIENTS[j].id,
+      'data-a': ingredient.id, 'data-b': spell.ingredients[j].id,
       x1: points[i].x, y1: points[i].y, x2: points[j].x, y2: points[j].y,
     }));
   });
@@ -227,7 +298,7 @@ function drawChords(points) {
 }
 
 function drawNodes(points) {
-  return INGREDIENTS.map((ingredient, i) => {
+  return spell.ingredients.map((ingredient, i) => {
     const group = svgEl('g', { class: 'mc-rune', 'data-id': ingredient.id });
     group.append(svgEl('circle', { class: 'mc-node', cx: points[i].x, cy: points[i].y, r: 17 }));
     const label = svgEl('text', { class: 'mc-numeral', x: points[i].x, y: points[i].y });
@@ -309,12 +380,12 @@ function buildPortalLink(portal) {
   const openPortal = async (event) => {
     event.preventDefault();
     const status = $('#portal-status');
-    const spell = ensureFreshCast();
-    if (!spell) {
+    const freshCast = ensureFreshCast();
+    if (!freshCast) {
       status.textContent = 'Add the required ingredients (I–III) and cast the spell first.';
       return;
     }
-    const ok = await copyText(spell.text);
+    const ok = await copyText(freshCast.text);
     if (!ok) {
       status.textContent = `Could not copy, so ${portal.name} was not opened. Select the spell above, copy it, then try again.`;
       return;
@@ -344,6 +415,15 @@ const persist = debounce((draft) => {
     : 'This browser could not save your answers. Copy or download your spell to keep it.');
 }, 300);
 
+/** Show the next follow-up question where one is due, and tell screen readers about it. */
+function updateEchoes() {
+  const question = refreshEchoes(readDraft());
+  if (question) setText($('#echo-status'), `Follow-up question: ${question}`);
+}
+
+// DEV NOTE: waits for a pause in the typing, so a question doesn't pop up mid-sentence.
+const updateEchoesSoon = debounce(updateEchoes, 700);
+
 /** Recalculate everything that depends on the answers. Called on every keystroke. */
 function update({ save = true } = {}) {
   const draft = readDraft();
@@ -365,16 +445,25 @@ function renderStrength(result) {
   meter.value = result.score;
   meter.textContent = `${result.score}%`;
   const missing = result.missingRequired
-    .map((id) => INGREDIENTS.find((ingredient) => ingredient.id === id).rune)
+    .map((id) => spell.ingredients.find((ingredient) => ingredient.id === id).rune)
     .join(', ');
   setText($('#strength-text'), result.canCast
-    ? `${result.score} / 100. The circle is ready. Stronger answers make a stronger spell.`
+    ? `${result.score} / 100. ${starMessage(result)}`
     : `${result.score} / 100. Still needed: ${missing}.`);
+}
+
+/** What the star is doing, and what makes it brighter. */
+function starMessage({ everyLineConnects, star }) {
+  if (!everyLineConnects) return 'The circle is ready. Light every rune to connect the star.';
+  if (star === 0) return `Every line connects. At ${STAR_LEVELS[0]} the star begins to shine.`;
+  if (star === STAR_LEVELS.length) return 'The star is at full brightness.';
+  return `The star is shining. It grows brighter at ${STAR_LEVELS[star]}.`;
 }
 
 function renderCircleState(result, filled) {
   const svg = $('#magic-circle');
   svg.classList.toggle('mc-ready', result.canCast);
+  svg.dataset.star = result.star; // 0 to 4: how brightly the whole star shines, see main.css
   svg.querySelectorAll('.mc-rune').forEach((node) => node.classList.toggle('mc-lit', filled.has(node.dataset.id)));
   svg.querySelectorAll('.mc-chord').forEach((chord) => {
     chord.classList.toggle('on', filled.has(chord.dataset.a) && filled.has(chord.dataset.b));
@@ -384,9 +473,10 @@ function renderCircleState(result, filled) {
     chord.style.setProperty('--strength', strength.toFixed(2));
   });
   // Screen-reader description of which runes are lit.
-  const lit = INGREDIENTS.filter((ingredient) => filled.has(ingredient.id)).map((ingredient) => ingredient.symbol);
+  const lit = spell.ingredients.filter((ingredient) => filled.has(ingredient.id)).map((ingredient) => ingredient.symbol);
+  const shine = result.star ? ` The star shines at level ${result.star} of ${STAR_LEVELS.length}.` : '';
   setText($('#circle-desc'), lit.length
-    ? `Magic circle: ${lit.length} of ${INGREDIENTS.length} runes lit (${lit.join(', ')}).`
+    ? `Magic circle: ${lit.length} of ${spell.ingredients.length} runes lit (${lit.join(', ')}).${shine}`
     : 'Magic circle: no runes lit yet. Each rune lights up when you add its ingredient.');
 }
 
@@ -404,9 +494,9 @@ function renderCounsel(hints, result) {
     : [{
         text: result.canCast
           ? 'No warnings. Read your answers once more as if you were the AI: could you build it without guessing?'
-          : 'Start with The Intent. One clear sentence beats a page of ideas.',
+          : `Start with ${spell.ingredients[0].rune}. One clear sentence beats a page of ideas.`,
         cls: 'counsel-ok',
-        target: result.canCast ? null : 'intent',
+        target: result.canCast ? null : spell.ingredients[0].id,
       }];
 
   // Only rebuild the list when the advice actually changed (keeps screen readers quiet).
@@ -422,7 +512,7 @@ function buildCounselItem({ text, cls, target }) {
     item.textContent = text;
     return item;
   }
-  const ingredient = INGREDIENTS.find((entry) => entry.id === target);
+  const ingredient = spell.ingredients.find((entry) => entry.id === target);
   const button = htmlEl('button', 'counsel-link', text);
   button.type = 'button';
   // Visible text first (voice control reads it), where it goes for screen readers only.
@@ -446,7 +536,8 @@ function goToIngredient(id) {
 
 function renderExamplePicker() {
   const picker = $('#example-picker');
-  for (const example of EXAMPLE_SPELLS) {
+  picker.replaceChildren();
+  for (const example of spell.examples) {
     const chip = htmlEl('button', 'chip', example.name);
     chip.type = 'button';
     chip.dataset.example = example.id;
@@ -462,29 +553,33 @@ function renderExamplePicker() {
  */
 function useExample(example) {
   const current = readDraft();
-  const wouldReplace = [current.name, ...EXAMPLE_FILL_IDS.map((id) => current.fields[id])]
+  const wouldReplace = [current.name, ...requiredIds().map((id) => current.fields[id])]
     .some((text) => hasContent(text));
   const message = `Replace your spell name and ingredients I to III with the ${example.name} example?`;
   if (wouldReplace && !window.confirm(message)) return false;
 
   $('#spell-name').value = example.name;
-  for (const id of EXAMPLE_FILL_IDS) fieldEls.get(id).value = example.fields[id];
+  for (const id of requiredIds()) fieldEls.get(id).value = example.fields[id];
+  updateEchoes();
   update();
-  goToIngredient('intent');
+  goToIngredient(spell.ingredients[0].id);
   return true;
 }
 
-function renderExamplesDialog() {
+/** Fill the "See Examples" pop-up with the examples of the spell on screen. */
+function renderExamples() {
   const dialog = $('#examples-dialog');
   const body = $('#examples-body');
-  for (const example of EXAMPLE_SPELLS) {
+  body.replaceChildren();
+  $('#examples-title').textContent = `${spell.name}: examples`;
+  for (const example of spell.examples) {
     const section = htmlEl('section', 'example-spell');
     const title = htmlEl('h3', 'example-name', example.name);
     title.id = `example-${example.id}`;
     section.setAttribute('aria-labelledby', title.id);
 
     const answers = htmlEl('dl', 'example-fields');
-    for (const ingredient of INGREDIENTS) {
+    for (const ingredient of spell.ingredients) {
       answers.append(
         htmlEl('dt', '', `${ingredient.symbol} · ${ingredient.rune}`),
         htmlEl('dd', '', example.fields[ingredient.id]),
@@ -502,7 +597,10 @@ function renderExamplesDialog() {
     section.append(title, htmlEl('p', 'hint', example.pitch), answers, use);
     body.append(section);
   }
+}
 
+function bindExamplesDialog() {
+  const dialog = $('#examples-dialog');
   $('#examples-btn').addEventListener('click', () => dialog.showModal());
   $('#examples-close').addEventListener('click', () => dialog.close());
   // A tap on the dimmed area around the pop-up closes it (the pop-up's own box is .dialog-inner).
@@ -523,7 +621,7 @@ function ensureFreshCast() {
   if (!scoreSpell(draft).canCast) return null;
   const text = castSpell(draft);
   if (text !== lastCast.text) {
-    lastCast = { text, fileName: spellFileName(draft.name) };
+    lastCast = { text, fileName: spellFileName(draft.name, spell.filePrefix) };
     $('#spell-text').textContent = text;
     $('#cast-status').textContent = 'The spell is cast. Copy it into your AI builder.';
   }
@@ -547,7 +645,7 @@ function cast() {
   const draft = readDraft();
   if (!scoreSpell(draft).canCast) return; // DEV NOTE: button is disabled too; double guard.
   // Remember the file name WITH the text, so a later rename can't mismatch the download.
-  lastCast = { text: castSpell(draft), fileName: spellFileName(draft.name) };
+  lastCast = { text: castSpell(draft), fileName: spellFileName(draft.name, spell.filePrefix) };
   $('#spell-text').textContent = lastCast.text;
   $('#spell-output').hidden = false;
   $('#cast-status').textContent = 'The spell is cast. Copy it into your AI builder.';
@@ -579,16 +677,16 @@ async function copyText(text) {
 }
 
 function download() {
-  const spell = ensureFreshCast();
-  if (!spell) {
+  const freshCast = ensureFreshCast();
+  if (!freshCast) {
     $('#copy-status').textContent = 'Add the required ingredients (I–III) and cast the spell first.';
     return;
   }
-  const blob = new Blob([spell.text], { type: 'text/markdown;charset=utf-8' });
+  const blob = new Blob([freshCast.text], { type: 'text/markdown;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = spell.fileName;
+  link.download = freshCast.fileName;
   document.body.append(link);
   link.click();
   link.remove();
@@ -598,10 +696,10 @@ function download() {
 
 function reset() {
   // DEV NOTE: confirm() is plain but accessible and works everywhere; fine for v1.
-  if (!window.confirm('Clear every ingredient? This cannot be undone.')) return;
+  if (!window.confirm(`Clear every answer in ${spell.name}? This cannot be undone.`)) return;
   persist.cancel(); // otherwise a save still waiting from typing would restore the old draft
-  clearDraft();
-  writeDraft(normalizeDraft({}));
+  clearDraft(spell.id);
+  writeDraft(emptyDraft(spell.id));
   hideSpell();
   $('#cast-status').textContent = 'The circle is clear.';
   update({ save: false });
@@ -628,7 +726,7 @@ function hideSpell() {
  */
 function syncFromStorage(message) {
   persist.cancel();
-  const draft = loadDraft();
+  const draft = loadDraft(spell.id);
   writeDraft(draft);
   // If the circle was cleared elsewhere, don't keep showing (or copying) the old spell here.
   if (lastCast && !scoreSpell(draft).canCast) {
@@ -661,14 +759,16 @@ function applyTheme(theme) {
 function bindEvents() {
   // One listener for every field (event delegation).
   $('main').addEventListener('input', (event) => {
-    if (event.target.matches('textarea, #spell-name')) update();
+    if (!event.target.matches('textarea, #spell-name')) return;
+    update();
+    updateEchoesSoon();
   });
   $('#cast-btn').addEventListener('click', cast);
   $('#copy-btn').addEventListener('click', async () => {
     const status = $('#copy-status');
-    const spell = ensureFreshCast();
-    if (!spell) { status.textContent = 'Add the required ingredients (I–III) and cast the spell first.'; return; }
-    const ok = await copyText(spell.text);
+    const freshCast = ensureFreshCast();
+    if (!freshCast) { status.textContent = 'Add the required ingredients (I–III) and cast the spell first.'; return; }
+    const ok = await copyText(freshCast.text);
     status.textContent = ok ? 'Copied. Paste it into your AI builder.' : 'Copy failed. Select the text and copy it by hand.';
   });
   $('#download-btn').addEventListener('click', download);
@@ -687,7 +787,7 @@ function bindEvents() {
 
   // Another tab saved the draft → show it here.
   window.addEventListener('storage', (event) => {
-    if (event.key === DRAFT_KEY) syncFromStorage('Updated with changes from another tab.');
+    if (event.key === draftKey(spell.id)) syncFromStorage('Updated with changes from another tab.');
   });
   // Page restored from the Back/Forward cache → it may be out of date.
   window.addEventListener('pageshow', (event) => {
@@ -698,11 +798,11 @@ function bindEvents() {
 function init() {
   applyTheme(loadTheme());
   $('#spell-name').maxLength = MAX_NAME_LENGTH;
-  renderIngredients();
-  writeDraft(loadDraft());
-  renderCircle();
-  renderExamplePicker();
-  renderExamplesDialog();
+  $('#strength-meter').high = STAR_LEVELS[0]; // the meter turns gold when the star can shine
+  spell = getSpell(loadSpellId());
+  renderSpellPicker();
+  renderSpell();
+  bindExamplesDialog();
   renderRitual();
   renderPortals();
   bindEvents();
