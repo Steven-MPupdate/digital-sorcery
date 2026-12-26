@@ -151,6 +151,15 @@ only copies files); an SVG share card (iMessage, Slack and X ignore SVG previews
 `icon-512.png` (square, so most apps would show a small thumbnail instead of a wide card);
 a hosted card service (an outside request, against the no-third-parties rule).
 
+### D30: The share card is a screenshot of the app, with a short clip (2026-12-26)
+**Why:** Steven asked for screenshots on every shared link, and a short clip that keeps playing. The
+picture and the clip are made outside this repo by `tools/link-previews` in the butler-forge repo,
+from screenshots of the live page, so this app gains no new package. New file names were used because
+networks keep an old picture under its old name. This replaces the picture from D22; the drawn card,
+`npm run og` and its artwork stay, for links already shared and in case Steven wants the card back.
+**Remember:** retake both when the circle or the colors change; nothing compares them automatically.
+**Alternatives:** an animated GIF (much bigger, and Apple documents video for this, not GIFs).
+
 ### D23: One live copy: the GitHub Pages job is deleted (2026-10-23)
 **Why:** the docs had treated Pages as retired since the custom domain went live, but the `deploy`
 job still published a full copy of the app on every push to `main`. The red-team stress agent
@@ -193,12 +202,3 @@ added) and the old GitHub Pages setup steps were deleted, and merges happen on t
 through pull requests. The test job stays: it publishes nothing and flags a broken backup early.
 **Alternatives:** keep the dormant job "just in case" (one leaked key could republish every site in
 the shared Firebase project) or drop the tests too (a broken backup would go unnoticed).
-
-### D30: The share card is a screenshot of the app, with a short clip (2026-12-26)
-**Why:** Steven asked for screenshots on every shared link, and a short clip that keeps playing. The
-picture and the clip are made outside this repo by `tools/link-previews` in the butler-forge repo,
-from screenshots of the live page, so this app gains no new package. New file names were used because
-networks keep an old picture under its old name. This replaces the picture from D22; the drawn card,
-`npm run og` and its artwork stay, for links already shared and in case Steven wants the card back.
-**Remember:** retake both when the circle or the colors change; nothing compares them automatically.
-**Alternatives:** an animated GIF (much bigger, and Apple documents video for this, not GIFs).
