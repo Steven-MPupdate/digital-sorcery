@@ -10,7 +10,7 @@ project or ecosystem). Both ask what the learner wants, follow each answer with 
 prompt that tells the AI to keep interviewing. The star now shines at 75, 85, 95 and 100 once every line
 connects. Decisions D27 to D29.
 
-**State:** on the branch, **not merged and not published**. `npm run check`, 77 unit tests and 118 browser
+**State:** on the branch, **not merged and not published**. `npm run check`, 77 unit tests and 120 browser
 tests (both phone sizes) pass in the cloud session. It used its own Chromium build there, so run `npm test`
 on the laptop before merging. The Offering's prompt was compared with v1.2.1 and is identical. Not
 tested: a real phone, Safari or Firefox. No Trial by Fire (it runs only on Steven's yes).

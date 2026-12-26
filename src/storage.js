@@ -25,6 +25,10 @@ export const DRAFT_KEY = 'digital-sorcery:draft:v1';
 const SPELL_KEY = 'digital-sorcery:spell:v1';
 const THEME_KEY = 'digital-sorcery:theme:v1';
 
+// Drafts the browser refused to save (storage blocked or full), kept until the page closes.
+// DEV NOTE: without this, switching spells would lose the answers in such a browser.
+const unsavedDrafts = new Map(); // spell id → draft
+
 /** The storage key of one spell's draft. */
 export function draftKey(spellId) {
   const { id } = getSpell(spellId);
@@ -33,6 +37,8 @@ export function draftKey(spellId) {
 
 /** Read the saved draft of a spell. Always returns a valid, cleaned draft for that spell. */
 export function loadDraft(spellId) {
+  const unsaved = unsavedDrafts.get(getSpell(spellId).id);
+  if (unsaved) return unsaved;
   try {
     const raw = window.localStorage.getItem(draftKey(spellId));
     if (!raw) return emptyDraft(spellId);
@@ -46,17 +52,20 @@ export function loadDraft(spellId) {
 
 /** Save a draft under its own spell. Returns false if the browser refused (the app keeps working anyway). */
 export function saveDraft(draft) {
+  const clean = normalizeDraft(draft);
   try {
-    const clean = normalizeDraft(draft);
     window.localStorage.setItem(draftKey(clean.spell), JSON.stringify(clean));
+    unsavedDrafts.delete(clean.spell);
     return true;
   } catch {
+    unsavedDrafts.set(clean.spell, clean);
     return false;
   }
 }
 
 /** Remove the saved draft of a spell. */
 export function clearDraft(spellId) {
+  unsavedDrafts.delete(getSpell(spellId).id);
   try {
     window.localStorage.removeItem(draftKey(spellId));
   } catch {

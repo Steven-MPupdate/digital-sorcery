@@ -61,6 +61,24 @@ test('switching spells keeps every answer, and a reload opens the last spell', a
   await expect(page.locator('#field-spark')).toHaveValue('I want to see photos in order');
 });
 
+test('switching spells keeps the answers even when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked'); } });
+  });
+  await page.goto('/');
+  await page.fill('#field-intent', 'Not saved, not lost');
+  await choose(page, FOCUS);
+  await page.fill('#field-spark', 'Me neither');
+  await choose(page, getSpell('app'));
+  await expect(page.locator('#field-intent')).toHaveValue('Not saved, not lost');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.click('#reset-btn');
+  await choose(page, FOCUS);
+  await expect(page.locator('#field-spark')).toHaveValue('Me neither');
+  await choose(page, getSpell('app'));
+  await expect(page.locator('#field-intent')).toHaveValue('');
+});
+
 test('a draft saved by an older version still opens', async ({ page }) => {
   await page.goto('/');
   await page.evaluate((key) => {
