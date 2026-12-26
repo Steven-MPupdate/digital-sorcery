@@ -4,7 +4,7 @@
 - **Share card: a real screenshot and a clip.** A shared link now shows the app itself with the circle
   lit (`assets/social/share-preview.png`), and Apple Messages plays a 5 second click-through
   (`share-preview.mp4`). Not live yet. The drawn card (`og-image.png`) stays for links already
-  shared (DECISIONS D27).
+  shared (DECISIONS D30).
 - **The flaky portal test is fixed.** `middle-click on a portal still copies the spell first`
   failed three times on CI (2026-10-22, 2026-10-23, 2026-10-23) with a 30 second hang, first in
   `page.bringToFront()` and then, once that was replaced, in the `page.evaluate()` that took its

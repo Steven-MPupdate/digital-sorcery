@@ -194,7 +194,7 @@ through pull requests. The test job stays: it publishes nothing and flags a brok
 **Alternatives:** keep the dormant job "just in case" (one leaked key could republish every site in
 the shared Firebase project) or drop the tests too (a broken backup would go unnoticed).
 
-### D27: The share card is a screenshot of the app, with a short clip (2026-12-26)
+### D30: The share card is a screenshot of the app, with a short clip (2026-12-26)
 **Why:** Steven asked for screenshots on every shared link, and a short clip that keeps playing. The
 picture and the clip are made outside this repo by `tools/link-previews` in the butler-forge repo,
 from screenshots of the live page, so this app gains no new package. New file names were used because
